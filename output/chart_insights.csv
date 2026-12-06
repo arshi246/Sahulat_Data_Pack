@@ -1,0 +1,4 @@
+chart,insight
+booking_status_distribution.png,"Completed is the largest booking status group with 4,082 records (50.6% of the charted data)."
+customer_area_distribution.png,Korangi is the largest customer area group with 115 records (9.6% of the charted data).
+payment_method_usage.png,JazzCash is the largest payment method group with 880 records (17.3% of the charted data).

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.secret
+secrets.toml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.matplotlib_cache*/
+
+# Private hackathon preparation; do not publish these files.
+PRIVATE_HACKATHON/
+*.pptx
