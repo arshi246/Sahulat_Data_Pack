@@ -15,3 +15,6 @@ venv/
 # Private hackathon preparation; do not publish these files.
 PRIVATE_HACKATHON/
 *.pptx
+
+# Raw/private input data; keep the local messy folder out of GitHub.
+messy/*.csv
