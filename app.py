@@ -455,10 +455,25 @@ def write_reports(
     (output_dir / "summary_report.md").write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
 
+def input_files_available(input_dir: Path) -> bool:
+    """Return whether all bundled source CSVs are available for a new run."""
+    return all(
+        (Path(input_dir) / f"{dataset}_messy.csv").is_file()
+        for dataset in ("bookings", "customers", "payments")
+    )
+
+
 def run_pipeline(input_dir: Path = DEFAULT_INPUT_DIR, output_dir: Path = DEFAULT_OUTPUT_DIR) -> Dict[str, object]:
     """Run the full input-to-output cleaning workflow."""
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
+    # Raw inputs are intentionally excluded from the public GitHub repository.
+    # Never replace a valid, committed report with an empty one when they are
+    # unavailable (this used to make the dashboard show 0/3 and an empty table).
+    if not input_files_available(input_dir):
+        raise FileNotFoundError(
+            "The three source CSV files are not available; existing reports were preserved."
+        )
     cleaned_dir = output_dir / "cleaned"
     chart_dir = output_dir / "charts"
     cleaned_dir.mkdir(parents=True, exist_ok=True)
@@ -670,20 +685,28 @@ def streamlit_app() -> None:
         unsafe_allow_html=True,
     )
 
-    # The project has fixed supplied inputs. No upload widget, path field or
-    # action button is needed: starting Streamlit runs the workflow directly.
+    # The project has fixed supplied inputs. Raw inputs are kept out of the
+    # public repository, so use the generated reports committed in output/ when
+    # the private source CSVs are not present (for example on Streamlit Cloud).
     if not st.session_state.get("auto_pipeline_complete", False):
-        with st.spinner("Cleaning bookings, customers and payments..."):
-            try:
-                result = run_pipeline(DEFAULT_INPUT_DIR, DEFAULT_OUTPUT_DIR)
-                st.session_state["auto_pipeline_complete"] = True
-                st.success(
-                    f"Cleaning completed: {sum(frame is not None for frame in result['cleaned'].values())}/3 datasets exported; "
-                    f"{int(result['test_results']['status'].eq('PASS').sum())}/{len(result['test_results'])} tests passed."
-                )
-            except Exception:
-                st.error("The bundled Sahulat files could not be processed. Check the terminal for the safe error summary.")
-                return
+        if input_files_available(DEFAULT_INPUT_DIR):
+            with st.spinner("Cleaning bookings, customers and payments..."):
+                try:
+                    result = run_pipeline(DEFAULT_INPUT_DIR, DEFAULT_OUTPUT_DIR)
+                    st.session_state["auto_pipeline_complete"] = True
+                    st.success(
+                        f"Cleaning completed: {sum(frame is not None for frame in result['cleaned'].values())}/3 datasets exported; "
+                        f"{int(result['test_results']['status'].eq('PASS').sum())}/{len(result['test_results'])} tests passed."
+                    )
+                except Exception:
+                    st.error("The bundled Sahulat files could not be processed. Check the terminal for the safe error summary.")
+                    return
+        else:
+            # output/ contains aggregate reports and cleaned exports that are
+            # safe to publish. Do not run a partial pipeline just to refresh
+            # them, because that would erase the available dashboard data.
+            st.session_state["auto_pipeline_complete"] = True
+            st.info("Showing the latest generated cleaning report. Source CSVs are kept private.")
 
     output_dir = DEFAULT_OUTPUT_DIR
     summary_path = output_dir / "cleaning_summary_report.csv"
