@@ -2,6 +2,10 @@
 
 An explainable data cleaning, statistical profiling, and fraud/attrition risk dashboard built for three synthetic Sahulat Karachi service datasets (**Bookings**, **Customers**, **Payments**) under the **Saylani IT FemHack 2026 — AI&DS Basic Track (Individual)**.
 
+- **Live Dashboard:** [https://sahulatdatapack.streamlit.app/](https://sahulatdatapack.streamlit.app/)
+- **Author:** [Arsh Nisar](https://www.linkedin.com/in/arshi-n) *(LinkedIn)*
+- **GitHub Repository:** [https://github.com/arshi246/Sahulat_Data_Pack](https://github.com/arshi246/Sahulat_Data_Pack)
+
 ---
 
 ## Key Upgrades & Forensic Data Quality Discoveries
@@ -16,8 +20,8 @@ An explainable data cleaning, statistical profiling, and fraud/attrition risk da
    - **Bookings `9,999,999` PKR (`10` rows):** Flagged as `sentinel_outlier` (`is_price_sentinel_outlier = True`) and excluded from descriptive averages without deleting rows—preventing a **+272% mean inflation** (`PKR 4,628 -> PKR 17,228`) while preserving linked real payments (e.g., `T000575 = PKR 1,260`).
    - **Payments High Outliers (`355` IQR / `106` `|Z| > 3`):** **Retained intentionally** and cross-verified against `bookings.quoted_price_pkr`: **100% of the 59 fraud-flagged payments** are real **3x, 5x, or 8x overcharges** (`PKR 1.32M` fraud volume; **26.0x fraud risk lift** on IQR outliers). Removing high payment outliers would erase fraud detection.
 4. **Pure Streamlit UI (Zero HTML/CSS/JS) & Cloud-Safe Architecture:**
-   - Built with strictly native `st.*` components + interactive Plotly charts supporting **full single-page scrolling** AND **direct section navigation** (**Overview & Audit**, **Bookings**, **Customers**, **Payments & Fraud**, and **AI Assistant**) with `@st.cache_data` caching and an **English / Bilingual (EN + Roman Urdu)** toggle.
-   - Because `messy/` is private and excluded via `.gitignore`, `app.py` runs seamlessly from `output/` when deployed on Streamlit Cloud (with an optional sidebar CSV uploader supporting both Sahulat-schema CSVs and any arbitrary custom CSV) and executes the full raw-to-clean pipeline automatically when `messy/` exists locally.
+   - Built with strictly native `st.*` components + interactive Plotly charts in a Cobalt-Blue theme (`.streamlit/config.toml`) featuring a standalone Hero header, 4 executive KPI cards, **full single-page scrolling** AND **direct section navigation** (**Overview & Audit**, **Bookings**, **Customers**, **Payments & Fraud**, and **AI Assistant**), `@st.cache_data` caching, and an **English / Bilingual (EN + Roman Urdu)** toggle.
+   - Because `messy/` is private and excluded via `.gitignore`, `app.py` runs seamlessly from committed `output/` snapshots on Streamlit Cloud, includes a Dual-Mode sidebar CSV uploader (Sahulat-schema CSVs OR any arbitrary custom CSV) with **Reset to Default Data**, **Reset All Filters & Cache**, and inline section **Reset** buttons, and executes the full raw-to-clean pipeline automatically when `messy/` exists locally.
 
 ---
 
@@ -26,7 +30,7 @@ An explainable data cleaning, statistical profiling, and fraud/attrition risk da
 - `app.py` — Pure Streamlit interactive dashboard + CLI pipeline (`--run`, `--menu`)
 - `analytics.py` — Descriptive statistics, conditional probabilities, outlier flags, and privacy-safe Groq Q&A helper
 - `Sahulat_Data_Cleaning.ipynb` — Self-contained executable walkthrough notebook
-- `.streamlit/config.toml` — Native Streamlit theme configuration
+- `.streamlit/config.toml` — Native Cobalt-Blue Streamlit theme configuration
 - `output/` — Verified cleaned CSVs (`output/cleaned/`), audit summaries, charts, and test results (`T01`–`T03`)
 - `FLOWCHART.md` — End-to-end architecture and cleaning workflow diagram
 - `.env.example` — Blank environment placeholders (`GROQ_KEY_MODEL=` empty for user entry)
@@ -58,7 +62,7 @@ python app.py --menu
 
 1. Copy `.env.example` to `.env` locally (never commit `.env`!).
 2. Add your own Groq API key to `GROQ_KEY_MODEL=` (model defaults to `openai/gpt-oss-120b`).
-3. On Streamlit Cloud, set `GROQ_KEY_MODEL` in **App Settings → Secrets**, or enter a temporary session key directly in the **AI Analyst** tab.
+3. On Streamlit Cloud, set `GROQ_KEY_MODEL` in **App Settings → Secrets**, or enter a temporary session key directly in the **AI Assistant** section.
 4. **Privacy Guarantee:** Only aggregate metrics, probabilities, and audit counts are sent to Groq—raw customer PII (`full_name`, `email`, `phone`) is never transmitted.
 
 ---
@@ -90,4 +94,12 @@ python app.py --menu
 ## AI Tools Declaration
 
 - AI assistance was used for code drafting, forensic statistical review, UI structuring, and documentation support.
-- The **AI Analyst** tab in `app.py` optionally connects to **Groq (`openai/gpt-oss-120b`)** using a **user-supplied API key** (`GROQ_KEY_MODEL`, kept blank in `.env.example`) strictly for privacy-safe Q&A over aggregated descriptive metrics; all data cleaning, anomaly flagging, and statistical calculations are 100% deterministic Python/Pandas logic.
+- The **AI Assistant** section in `app.py` optionally connects to **Groq (`openai/gpt-oss-120b`)** using a **user-supplied API key** (`GROQ_KEY_MODEL`, kept blank in `.env.example`) strictly for privacy-safe Q&A over aggregated descriptive metrics; all data cleaning, anomaly flagging, and statistical calculations are 100% deterministic Python/Pandas logic.
+
+---
+
+## Author & Links
+
+- **Author:** [Arsh Nisar](https://www.linkedin.com/in/arshi-n)
+- **Live Dashboard:** [https://sahulatdatapack.streamlit.app/](https://sahulatdatapack.streamlit.app/)
+- **GitHub Repository:** [https://github.com/arshi246/Sahulat_Data_Pack](https://github.com/arshi246/Sahulat_Data_Pack)

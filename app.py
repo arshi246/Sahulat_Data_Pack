@@ -937,6 +937,43 @@ def _render_kpi(
     container.metric(**kwargs)
 
 
+def _render_footer(bilingual: bool, full_w: Dict[str, Any]) -> None:
+    """Render Pure-Streamlit project footer with clickable LinkedIn author and GitHub links."""
+    import streamlit as st
+
+    st.divider()
+    with st.container(border=True):
+        f_left, f_right = st.columns([2.2, 1])
+        with f_left:
+            st.markdown(
+                "**Sahulat Data Analytics & Risk Intelligence** · Saylani IT FemHack 2026 (AI&DS Basic Track)"
+            )
+            st.markdown(
+                "**Author:** [Arsh Nisar](https://www.linkedin.com/in/arshi-n)  \n"
+                "**GitHub Repository:** [github.com/arshi246/Sahulat_Data_Pack](https://github.com/arshi246/Sahulat_Data_Pack)"
+            )
+            st.caption(
+                _lbl(
+                    bilingual,
+                    "Explainable · Reproducible · Evidence-Based · Zero Raw PII Exposed",
+                    "Explainable · Reproducible · Evidence-Based · Zaati Maloomat Mehfooz",
+                )
+            )
+        with f_right:
+            st.link_button(
+                "LinkedIn · Arsh Nisar",
+                "https://www.linkedin.com/in/arshi-n",
+                icon=":material/person:",
+                **full_w,
+            )
+            st.link_button(
+                "GitHub Repository",
+                "https://github.com/arshi246/Sahulat_Data_Pack",
+                icon=":material/code:",
+                **full_w,
+            )
+
+
 def streamlit_app() -> None:
     """Render the Pure Streamlit Sahulat Analytics & Data Quality Dashboard."""
     import streamlit as st
@@ -1010,7 +1047,38 @@ def streamlit_app() -> None:
         }
         return mapping[key]
 
-    # Left Sidebar: Settings & Custom CSV Demo Uploader only (Navigation stays cleanly on main panel)
+    # Left Sidebar: Settings, Custom CSV Demo Uploader & Universal Reset (Visible on Local + Cloud)
+    st.session_state.setdefault("upload_nonce", 0)
+    st.session_state.setdefault("use_uploaded_data", False)
+    st.session_state.setdefault("reset_feedback", "")
+
+    def _reset_upload_demo() -> None:
+        st.session_state["upload_nonce"] = st.session_state.get("upload_nonce", 0) + 1
+        st.session_state["use_uploaded_data"] = False
+        st.session_state["reset_feedback"] = "upload"
+
+    def _reset_booking_filters() -> None:
+        for _k in ["b_year", "b_month", "b_dates", "b_area", "b_status", "b_chan"]:
+            st.session_state.pop(_k, None)
+
+    def _reset_customer_filters() -> None:
+        for _k in ["c_year", "c_month", "c_dates", "c_area", "c_gen", "c_lang"]:
+            st.session_state.pop(_k, None)
+
+    def _reset_payment_filters() -> None:
+        for _k in ["p_year", "p_month", "p_dates", "p_method", "p_fraud", "p_out"]:
+            st.session_state.pop(_k, None)
+
+    def _reset_dashboard_all() -> None:
+        _reset_upload_demo()
+        _reset_booking_filters()
+        _reset_customer_filters()
+        _reset_payment_filters()
+        for _k in ["gen_cat", "gen_num"]:
+            st.session_state.pop(_k, None)
+        st.cache_data.clear()
+        st.session_state["reset_feedback"] = "all"
+
     with st.sidebar:
         st.header("Sahulat Workspace")
         lang_mode = st.radio(
@@ -1022,6 +1090,7 @@ def streamlit_app() -> None:
 
         st.divider()
         has_local_messy = input_files_available(DEFAULT_INPUT_DIR)
+        upload_nonce = st.session_state["upload_nonce"]
 
         with st.expander(_lbl(bilingual, "Demo Mode: Upload Custom CSV", "Custom CSV Upload Karein"), expanded=False):
             upload_mode = st.radio(
@@ -1031,19 +1100,43 @@ def streamlit_app() -> None:
             )
             if upload_mode.startswith("Sahulat"):
                 st.write("Upload CSVs matching Sahulat columns (`bookings`, `customers`, `payments`).")
-                up_b = st.file_uploader("bookings_messy.csv", type=["csv"], key="up_b")
-                up_c = st.file_uploader("customers_messy.csv", type=["csv"], key="up_c")
-                up_p = st.file_uploader("payments_messy.csv", type=["csv"], key="up_p")
+                up_b = st.file_uploader("bookings_messy.csv", type=["csv"], key=f"up_b_{upload_nonce}")
+                up_c = st.file_uploader("customers_messy.csv", type=["csv"], key=f"up_c_{upload_nonce}")
+                up_p = st.file_uploader("payments_messy.csv", type=["csv"], key=f"up_p_{upload_nonce}")
                 up_generic = None
             else:
                 st.write("Upload any CSV file to auto-clean duplicates, profile columns, and visualize stats.")
-                up_generic = st.file_uploader("Upload any CSV file", type=["csv"], key="up_gen")
+                up_generic = st.file_uploader("Upload any CSV file", type=["csv"], key=f"up_gen_{upload_nonce}")
                 up_b = up_c = up_p = None
-            use_uploaded = st.toggle(_lbl(bilingual, "Activate Uploaded Data", "Uploaded Data Chalayein"), value=False)
+            use_uploaded = st.toggle(
+                _lbl(bilingual, "Activate Uploaded Data", "Uploaded Data Chalayein"),
+                key="use_uploaded_data",
+            )
+            st.button(
+                _lbl(bilingual, "Reset to Default Data", "Default Data par Wapas"),
+                icon=":material/restart_alt:",
+                on_click=_reset_upload_demo,
+                key="btn_reset_uploads",
+                help="Clear uploaded files and switch back to the default verified Sahulat dataset.",
+                **_FULL_W,
+            )
 
-        if has_local_messy:
-            with st.expander(_lbl(bilingual, "Pipeline Maintenance", "Pipeline Control"), expanded=False):
-                if st.button(_lbl(bilingual, "Refresh Pipeline Outputs", "Pipeline Dobara Chalayein"), **_FULL_W):
+        with st.expander(_lbl(bilingual, "Reset & Maintenance", "Reset aur Maintenance"), expanded=False):
+            st.button(
+                _lbl(bilingual, "Reset All Filters & Cache", "Sab Filters aur Data Reset Karein"),
+                icon=":material/restart_alt:",
+                on_click=_reset_dashboard_all,
+                key="btn_reset_all",
+                help="Reset uploaded CSVs, clear all section filters, and refresh dashboard cache.",
+                **_FULL_W,
+            )
+            if has_local_messy:
+                if st.button(
+                    _lbl(bilingual, "Refresh Pipeline Outputs", "Pipeline Dobara Chalayein"),
+                    icon=":material/refresh:",
+                    key="btn_refresh_pipeline",
+                    **_FULL_W,
+                ):
                     with st.spinner("Refreshing cleaned outputs..."):
                         try:
                             run_pipeline(DEFAULT_INPUT_DIR, DEFAULT_OUTPUT_DIR)
@@ -1051,6 +1144,20 @@ def streamlit_app() -> None:
                             st.success("Cleaned outputs refreshed.")
                         except Exception:
                             st.error("Pipeline run encountered a validation error. Check output reports.")
+            else:
+                st.caption(
+                    _lbl(
+                        bilingual,
+                        "Cloud Mode: Serving verified output/ snapshots (messy/ is private). Reset works anytime.",
+                        "Cloud Mode: Verified output/ data chal raha hai. Reset har waqt kaam karega.",
+                    )
+                )
+
+        _rf = st.session_state.pop("reset_feedback", "")
+        if _rf == "upload":
+            st.success(_lbl(bilingual, "Uploaded data cleared. Showing default Sahulat dataset.", "Uploaded data hata diya gaya. Default dataset active hai."))
+        elif _rf == "all":
+            st.success(_lbl(bilingual, "All filters, uploads, and cache reset to default.", "Tamam filters, uploads aur cache reset ho gaye."))
 
     # Auto-run local pipeline once if messy/ is present
     if has_local_messy and not st.session_state.get("auto_pipeline_complete", False):
@@ -1146,6 +1253,7 @@ def streamlit_app() -> None:
                     st.markdown(reply)
                 else:
                     st.warning(reply)
+        _render_footer(bilingual, _FULL_W)
         return
 
     # Load Sahulat data (uploaded 1–3 CSV pack OR committed output/ files)
@@ -1536,7 +1644,15 @@ def streamlit_app() -> None:
             st.warning("Bookings dataset is empty or unavailable.")
         else:
             with st.container(border=True):
-                st.subheader(_lbl(bilingual, "Filter Bookings", "Bookings Filters"))
+                bh_left, bh_right = st.columns([4.2, 1])
+                bh_left.subheader(_lbl(bilingual, "Filter Bookings", "Bookings Filters"))
+                bh_right.button(
+                    _lbl(bilingual, "Reset", "Reset"),
+                    icon=":material/restart_alt:",
+                    on_click=_reset_booking_filters,
+                    key="btn_reset_b_filters",
+                    **_FULL_W,
+                )
                 f1, f2, f3 = st.columns(3)
                 years_avail = [int(y) for y in sorted(b_enr["booked_year"].dropna().unique().tolist())]
                 sel_year = f1.selectbox(_lbl(bilingual, "**Year**", "**Saal**"), options=["All Years (2025–2026)"] + years_avail, key="b_year")
@@ -1776,7 +1892,15 @@ def streamlit_app() -> None:
             st.warning("Customers dataset is empty or unavailable.")
         else:
             with st.container(border=True):
-                st.subheader(_lbl(bilingual, "Filter Customers", "Customers Filters"))
+                ch_left, ch_right = st.columns([4.2, 1])
+                ch_left.subheader(_lbl(bilingual, "Filter Customers", "Customers Filters"))
+                ch_right.button(
+                    _lbl(bilingual, "Reset", "Reset"),
+                    icon=":material/restart_alt:",
+                    on_click=_reset_customer_filters,
+                    key="btn_reset_c_filters",
+                    **_FULL_W,
+                )
                 cf1, cf2, cf3 = st.columns(3)
                 c_years = [int(y) for y in sorted(c_enr["signup_year"].dropna().unique().tolist())]
                 sel_c_year = cf1.selectbox(_lbl(bilingual, "**Signup Year**", "**Signup Saal**"), options=["All Years"] + c_years, key="c_year")
@@ -1999,7 +2123,15 @@ def streamlit_app() -> None:
             st.warning("Payments dataset is empty or unavailable.")
         else:
             with st.container(border=True):
-                st.subheader(_lbl(bilingual, "Filter Payments", "Payments Filters"))
+                ph_left, ph_right = st.columns([4.2, 1])
+                ph_left.subheader(_lbl(bilingual, "Filter Payments", "Payments Filters"))
+                ph_right.button(
+                    _lbl(bilingual, "Reset", "Reset"),
+                    icon=":material/restart_alt:",
+                    on_click=_reset_payment_filters,
+                    key="btn_reset_p_filters",
+                    **_FULL_W,
+                )
                 pf1, pf2, pf3 = st.columns(3)
                 p_years = [int(y) for y in sorted(p_enr["paid_year"].dropna().unique().tolist())]
                 sel_p_year = pf1.selectbox(_lbl(bilingual, "**Payment Year**", "**Saal**"), options=["All Years"] + p_years, key="p_year")
@@ -2318,6 +2450,8 @@ def streamlit_app() -> None:
                     placeholder="Enter key...",
                     key="ai_session_api_key",
                 )
+
+    _render_footer(bilingual, _FULL_W)
 
 
 # ---------------------------------------------------------------------------
