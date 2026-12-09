@@ -1,4 +1,4 @@
 test_id,type,scenario,expected,actual,status
 T01,Normal,All expected files produce non-empty cleaned datasets.,Cleaned datasets are available.,Cleaned datasets were produced.,PASS
 T02,Invalid,Missing file and bad schema are handled without crashing.,Safe issues are recorded and no stack trace is shown.,Missing-file and schema-mismatch checks were captured.,PASS
-T03,Edge,"Duplicates, mixed dates, missing values, text amounts, and empty filters are checked.","Duplicates are removed, invalid values are flagged, and processing continues.",Edge flags and empty-filter handling completed.,PASS
+T03,Edge,"Duplicates, mixed dates, sentinels, aliases, text amounts, and empty filters are checked.","Duplicates removed, areas unified, sentinels flagged, and processing continues.","All edge flags, alias unifications, and empty-filter checks completed.",PASS

@@ -1,23 +1,25 @@
-# Sahulat Data Cleaning Flowchart
+# Sahulat Data Cleaning & Analytics Flowchart
 
 ```mermaid
 flowchart TD
-    A[Run app.py or open Sahulat_Data_Cleaning.ipynb] --> B[Validate input files]
-    B --> C{Files and required columns valid?}
-    C -- No --> D[Record safe validation issue]
-    D --> E[Continue with available datasets]
-    C -- Yes --> F[Read as strings]
-    F --> G[Remove exact duplicate rows]
-    G --> H[Normalize labels and whitespace]
-    H --> I[Parse dates explicitly]
-    I --> J[Parse amounts and flag invalid values]
-    J --> K[Flag duplicate keys and orphan references]
-    K --> L[Export cleaned CSVs to output/cleaned]
-    L --> M[Generate before/after summary metrics]
-    M --> N[Generate three charts and insights]
-    N --> O[Run Normal, Invalid, and Edge tests]
-    O --> P[Write reports and finish]
-    E --> P
+    A[Launch app.py or Sahulat_Data_Cleaning.ipynb] --> B{Local messy/ CSVs present?}
+    B -- Yes --> C[Validate files & required columns safely]
+    C --> D{Schema & files valid?}
+    D -- No --> E[Record safe error_id without crash]
+    E --> F[Continue with valid datasets]
+    D -- Yes --> G[Read CSVs as strings to protect IDs & phones]
+    G --> H[Normalize whitespace, labels, city Khi->Karachi, 12 areas]
+    H --> I[Deduplicate exact + post-normalization keys C00221]
+    I --> J[Parse MM/DD/YYYY + ISO dates to standard YYYY-MM-DD]
+    J --> K[Parse numeric, currency & word amounts; flag missing & <=0]
+    K --> L[Flag 9,999,999 sentinels; retain & flag payment IQR/Z>3 outliers]
+    L --> M[Flag cross-table orphan IDs & compute payment-to-quote ratios]
+    M --> N[Export cleaned CSVs, summary reports, charts & T01-T03 tests]
+    B -- No / Cloud Mode --> O[Load verified output/cleaned CSVs & reports]
+    O --> P[Optional UI Demo Upload for live messy CSV testing]
+    N --> Q[Pure Streamlit Dashboard: Single-Page Scroll + Section Nav + AI Q&A]
+    P --> Q
+    F --> N
 ```
 
-The original files in `messy/` are read-only inputs for this workflow. All derived files are written to `output/`.
+Original files in `messy/` remain strictly read-only and excluded from GitHub (`output/` powers Cloud deployment).

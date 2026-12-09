@@ -1,139 +1,93 @@
-# Sahulat Data Cleaning Track
+# Sahulat Data Cleaning & Risk Intelligence (FemHack 2026 · AIDS-B)
 
-## Project scope
+An explainable data cleaning, statistical profiling, and fraud/attrition risk dashboard built for three synthetic Sahulat Karachi service datasets (**Bookings**, **Customers**, **Payments**) under the **Saylani IT FemHack 2026 — AI&DS Basic Track (Individual)**.
 
-This project cleans three synthetic Sahulat datasets and produces reliable descriptive outputs for the Saylani IT FemHack 2026 AI&DS Data Cleaning track.
+---
 
-The project uses no machine learning, predictive modeling, forecasting, or AI chatbot feature. It performs explainable data cleaning, validation, summaries, and charts only.
+## Key Upgrades & Forensic Data Quality Discoveries
 
-## Input files
+1. **Date Format Forensic Fix (`MM/DD/YYYY` + ISO vs `dayfirst=True`):**
+   - Cross-checking `bookings.booked_at` against `scheduled_for`, `booking_id` sequence, and `payments.paid_at` proved that numeric slash dates in the Sahulat pack use month-first (`MM/DD/YYYY`) alongside ISO `YYYY-MM-DD`.
+   - Switching from `dayfirst=True` to explicit `dayfirst=False` restored **2,764 `booked_at`**, **2,887 `scheduled_for`**, **1,811 `paid_at`**, and **456 `signup_date`** records—eliminating **954 schedule inversions** (`0` remaining) and recovering Sahulat's genuine **May–August Karachi summer demand peak**.
+2. **Post-Normalization Deduplication & Canonical Karachi Geography:**
+   - Normalized whitespace, casing, hyphenation, and city/area aliases *before* final deduplication (`Khi -> Karachi` for 30 rows; `Gulshan E Iqbal -> Gulshan-E-Iqbal`, `Gulistan E Johar -> Gulistan-E-Johar`, `DHA`, `FB Area`, `PECHS`, `AI Assistant`).
+   - Removed **60** exact duplicate bookings (`8,133 -> 8,073`) and **25** duplicate customers (`24` raw + `1` post-normalization duplicate `C00221`, leaving `1,200` unique customers across `12` exact areas).
+3. **Outlier Governance — Sentinel Flagging vs Fraud Signal Retention:**
+   - **Bookings `9,999,999` PKR (`10` rows):** Flagged as `sentinel_outlier` (`is_price_sentinel_outlier = True`) and excluded from descriptive averages without deleting rows—preventing a **+272% mean inflation** (`PKR 4,628 -> PKR 17,228`) while preserving linked real payments (e.g., `T000575 = PKR 1,260`).
+   - **Payments High Outliers (`355` IQR / `106` `|Z| > 3`):** **Retained intentionally** and cross-verified against `bookings.quoted_price_pkr`: **100% of the 59 fraud-flagged payments** are real **3x, 5x, or 8x overcharges** (`PKR 1.32M` fraud volume; **26.0x fraud risk lift** on IQR outliers). Removing high payment outliers would erase fraud detection.
+4. **Pure Streamlit UI (Zero HTML/CSS/JS) & Cloud-Safe Architecture:**
+   - Built with strictly native `st.*` components + interactive Plotly charts supporting **full single-page scrolling** AND **direct section navigation** (**Overview & Audit**, **Bookings**, **Customers**, **Payments & Fraud**, and **AI Assistant**) with `@st.cache_data` caching and an **English / Bilingual (EN + Roman Urdu)** toggle.
+   - Because `messy/` is private and excluded via `.gitignore`, `app.py` runs seamlessly from `output/` when deployed on Streamlit Cloud (with an optional sidebar CSV uploader supporting both Sahulat-schema CSVs and any arbitrary custom CSV) and executes the full raw-to-clean pipeline automatically when `messy/` exists locally.
 
-Place the following files in `messy/`:
+---
 
-- `bookings_messy.csv`
-- `customers_messy.csv`
-- `payments_messy.csv`
+## Project Structure
 
-The original files are not modified.
+- `app.py` — Pure Streamlit interactive dashboard + CLI pipeline (`--run`, `--menu`)
+- `analytics.py` — Descriptive statistics, conditional probabilities, outlier flags, and privacy-safe Groq Q&A helper
+- `Sahulat_Data_Cleaning.ipynb` — Self-contained executable walkthrough notebook
+- `.streamlit/config.toml` — Native Streamlit theme configuration
+- `output/` — Verified cleaned CSVs (`output/cleaned/`), audit summaries, charts, and test results (`T01`–`T03`)
+- `FLOWCHART.md` — End-to-end architecture and cleaning workflow diagram
+- `.env.example` — Blank environment placeholders (`GROQ_KEY_MODEL=` empty for user entry)
 
-## Setup and run
+---
 
-Recommended project environment:
+## Setup & Run Locally
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-The dashboard uses Plotly so chart values appear on hover. On a fresh machine, install dependencies with `python -m pip install -r requirements.txt`.
-
-```bash
 python -m pip install -r requirements.txt
-jupyter notebook Sahulat_Data_Cleaning.ipynb
 ```
 
-The browser dashboard runs automatically from the bundled `messy/` folder; no CSV upload or path input is required:
+### Run Streamlit Dashboard
 
 ```bash
 streamlit run app.py
 ```
 
-For a terminal-only run without entering any input:
-
-```bash
-python app.py
-```
-
-This command automatically loads and cleans the three CSV files, writes all outputs, and prints the test result. The optional terminal menu is available only when explicitly requested:
-
-```bash
-python app.py --menu
-```
-
-For a one-command verification run with explicit flags:
+### Run Terminal Pipeline / Verification
 
 ```bash
 python app.py --run
+python app.py --menu
 ```
 
-The app accepts optional folders when demonstrating another CSV pack:
+### Optional AI Data Analyst Configuration (Groq)
 
-```bash
-python app.py --run --input-dir messy --output-dir output
-```
+1. Copy `.env.example` to `.env` locally (never commit `.env`!).
+2. Add your own Groq API key to `GROQ_KEY_MODEL=` (model defaults to `openai/gpt-oss-120b`).
+3. On Streamlit Cloud, set `GROQ_KEY_MODEL` in **App Settings → Secrets**, or enter a temporary session key directly in the **AI Analyst** tab.
+4. **Privacy Guarantee:** Only aggregate metrics, probabilities, and audit counts are sent to Groq—raw customer PII (`full_name`, `email`, `phone`) is never transmitted.
 
-The notebook remains the detailed walkthrough, while `app.py` is the automatic Streamlit dashboard and terminal runner. Both use the same cleaning strategy and output structure.
+---
 
-Run the notebook cells from top to bottom when you want the line-by-line walkthrough. All derived outputs are written to `output/`.
+## Cleaning Steps (9 Explainable Stages)
 
-## Cleaning steps
+1. Validate file existence, readability, non-emptiness, and required columns with safe error IDs (no stack traces).
+2. Read all columns as strings (`dtype="string"`) so IDs and leading zeros in phone numbers (`03XX-XXXXXXX`) are preserved.
+3. Standardize whitespace, casing, status labels, payment methods, `Khi -> Karachi`, and 12 canonical Karachi areas.
+4. Remove exact duplicate rows both before and after normalization; flag any non-identical duplicate keys.
+5. Parse mixed dates (`MM/DD/YYYY` + ISO) into strict `YYYY-MM-DD` / `YYYY-MM-DD HH:MM:SS` with `0` invalid dates.
+6. Parse numeric, currency-tagged (`PKR`, `Rs.`, commas), and English number-word amounts (`"one thousand"`).
+7. Classify amount quality (`valid`, `missing`, `non_numeric`, `non_positive`, `sentinel_outlier`).
+8. Compute IQR & Z-score outlier flags and cross-table integrity checks (`25` `C99999` orphan bookings flagged; `0` orphan payments).
+9. Export cleaned CSVs, before/after summary CSV, charts with one-line insights, and real executed test results (`3/3 PASS`).
 
-1. Validate file existence and required columns.
-2. Read values as strings so IDs are not accidentally converted to numbers.
-3. Remove exact duplicate rows on a working copy and record before/after counts.
-4. Normalize whitespace, case, status labels, areas, and payment method labels.
-5. Parse date and datetime columns into ISO format.
-6. Parse numeric and text-form amounts.
-7. Flag missing, non-numeric, and non-positive amount values.
-8. Flag duplicate business keys and unmatched references.
-9. Export cleaned CSV files, aggregate summaries, charts, and tests.
+---
 
-Non-identical duplicate IDs are flagged instead of being silently deleted because an automatic choice could remove valid information.
+## Test Cases (`output/test_results.csv`)
 
-## Outputs
+| Test | Type | Coverage | Status |
+|---|---|---|---|
+| `T01` | Normal | All 3 expected datasets produce non-empty cleaned outputs | PASS |
+| `T02` | Invalid | Missing file & schema mismatch handled safely without crash | PASS |
+| `T03` | Edge | Duplicates, mixed dates, `9999999` sentinels, aliases, text amounts & empty filters | PASS |
 
-- `output/cleaned/bookings_cleaned.csv`
-- `output/cleaned/customers_cleaned.csv`
-- `output/cleaned/payments_cleaned.csv`
-- `output/cleaning_summary_report.csv`
-- `output/summary_report.md`
-- `output/test_cases.md`
-- `output/chart_insights.csv`
-- `output/test_results.csv`
-- `output/validation_issues.csv`
-- `output/charts/booking_status_distribution.png`
-- `output/charts/customer_area_distribution.png`
-- `output/charts/payment_method_usage.png`
+---
 
-The customer export may contain the source customer columns because the hackathon requires cleaned CSV deliverables. Keep the output local and do not publish it without confirming the data-sharing rules.
+## AI Tools Declaration
 
-## Charts
-
-1. Booking Status Distribution
-2. Customer Area Distribution
-3. Payment Method Usage
-
-Each chart includes a plain English title, axis labels, visible `N`, readable labels, and a one-line insight generated from the cleaned aggregate output.
-
-## Error handling
-
-Missing files, unreadable CSVs, missing required columns, empty files, invalid dates, and invalid amounts are handled through safe validation records. The pipeline does not print stack traces or raw exception messages.
-
-## Test cases
-
-The pipeline runs and records these required cases in `output/test_results.csv`:
-
-| Test | Type | Coverage |
-|---|---|---|
-| T01 | Normal | All expected inputs produce non-empty cleaned datasets. |
-| T02 | Invalid | Missing file and schema mismatch are handled without a crash. |
-| T03 | Edge | Duplicate rows, mixed dates, missing values, text amounts, non-positive amounts, and empty filters are checked. |
-
-The proposed checks are executed by the notebook. Actual PASS/FAIL results are recorded in both `output/test_results.csv` and the Markdown table in `output/test_cases.md`.
-
-## Limitations
-
-- Slash-formatted booking timestamps are interpreted with an explicit day-first rule for this Pakistan-focused synthetic project.
-- Area normalization handles formatting differences; it does not prove that semantically different labels are the same location.
-- Invalid amount values remain flagged and are not fabricated or imputed.
-- Descriptive results show patterns in the supplied synthetic data; they do not establish causation or professional financial advice.
-
-## AI tools declaration
-
-AI assistance was used for code drafting, review, and documentation support. The submitted application itself contains no machine learning model, predictive feature, or AI chatbot.
-
-## Main code file
-
-`app.py` is the live application and `Sahulat_Data_Cleaning.ipynb` contains the complete walkthrough. Every code section has explanatory comments or Markdown so the logic can be defended in a viva. Private preparation material, including the master guide and presentation, is stored in the ignored `PRIVATE_HACKATHON/` folder.
-
-Before the first commit or deployment, verify that no secret exists in the repository or its git history. The included `.env.example` contains placeholders only.
+- AI assistance was used for code drafting, forensic statistical review, UI structuring, and documentation support.
+- The **AI Analyst** tab in `app.py` optionally connects to **Groq (`openai/gpt-oss-120b`)** using a **user-supplied API key** (`GROQ_KEY_MODEL`, kept blank in `.env.example`) strictly for privacy-safe Q&A over aggregated descriptive metrics; all data cleaning, anomaly flagging, and statistical calculations are 100% deterministic Python/Pandas logic.
