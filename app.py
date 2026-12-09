@@ -959,21 +959,7 @@ def _render_footer(bilingual: bool, full_w: Dict[str, Any]) -> None:
                     "Explainable · Reproducible · Evidence-Based · Zaati Maloomat Mehfooz",
                 )
             )
-        with f_right:
-            st.link_button(
-                "LinkedIn · Arsh Nisar",
-                "https://www.linkedin.com/in/arshi-n",
-                icon=":material/person:",
-                **full_w,
-            )
-            st.link_button(
-                "GitHub Repository",
-                "https://github.com/arshi246/Sahulat_Data_Pack",
-                icon=":material/code:",
-                **full_w,
-            )
-
-
+        
 def streamlit_app() -> None:
     """Render the Pure Streamlit Sahulat Analytics & Data Quality Dashboard."""
     import streamlit as st
