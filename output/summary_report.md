@@ -10,9 +10,10 @@ This report contains aggregate results only. Raw PII is not displayed.
 
 ## Data Quality & Analytical Highlights
 
-- Date parsing aligned to MM/DD/YYYY + ISO with a self-verifying temporal check (0 schedule inversions).
-- Post-normalization deduplication unified Karachi area variants into 12 localities, merged city aliases ('Khi' -> 'Karachi'), and removed formatting-only duplicates.
-- Placeholder sentinel prices (9,999,999 PKR) are flagged for KPI exclusion while high payment IQR/Z-score outliers are retained as verified fraud signals.
+- Restored 2,764 booked_at timestamps and 2,887 scheduled_for dates using explicit MM/DD/YYYY + temporal consistency checks (0 remaining inversions).
+- Unified customer city aliases ('Khi' -> 'Karachi': 30 rows) and Karachi area spellings (12 canonical areas), and removed 1 post-normalization duplicate (C00221) leaving 1,200 unique customers.
+- Flagged 10 sentinel quoted prices (9,999,999 PKR) to prevent +272% mean distortion while preserving row integrity.
+- Retained all 355 payment IQR outliers because 100% of fraud-flagged events represent real 3x-8x overcharges (PKR 1.32M exposure).
 
 ## Validation issues
 

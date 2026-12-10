@@ -6,6 +6,7 @@ bookings,rows_before,8133
 bookings,rows_after,8073
 bookings,invalid_booked_at,0
 bookings,invalid_scheduled_for,0
+bookings,dates_corrected_dayfirst_fix,5651
 bookings,amount_missing,148
 bookings,amount_non_numeric,0
 bookings,amount_non_positive,20
@@ -13,9 +14,9 @@ bookings,amount_sentinel_outliers_9999999,10
 bookings,amount_iqr_outliers_clean,526
 bookings,duplicate_key_groups_after_cleanup,0
 customers,exact_duplicate_rows_removed,25
+customers,normalized_duplicate_rows_removed,1
 customers,duplicate_key_rows_before_cleanup,50
 customers,duplicate_key_groups_before_cleanup,25
-customers,normalized_duplicate_rows_removed,1
 customers,rows_before,1225
 customers,rows_after,1200
 customers,invalid_signup_date,0

@@ -937,29 +937,28 @@ def _render_kpi(
     container.metric(**kwargs)
 
 
-def _render_footer(bilingual: bool, full_w: Dict[str, Any]) -> None:
+def _render_footer(bilingual: bool, full_w: Optional[Dict[str, Any]] = None) -> None:
     """Render Pure-Streamlit project footer with clickable LinkedIn author and GitHub links."""
     import streamlit as st
 
     st.divider()
     with st.container(border=True):
-        f_left, f_right = st.columns([2.2, 1])
-        with f_left:
-            st.markdown(
-                "**Sahulat Data Analytics & Risk Intelligence** · Saylani IT FemHack 2026 (AI&DS Basic Track)"
+        st.markdown(
+            "**Sahulat Data Analytics & Risk Intelligence** · Saylani IT FemHack 2026 (AI&DS Basic Track)"
+        )
+        st.markdown(
+            "**Author:** [Arsh Nisar](https://www.linkedin.com/in/arshi-n)  \n"
+            "**GitHub Repository:** [github.com/arshi246/Sahulat_Data_Pack](https://github.com/arshi246/Sahulat_Data_Pack)"
+        )
+        st.caption(
+            _lbl(
+                bilingual,
+                "Explainable · Reproducible · Evidence-Based · Zero Raw PII Exposed",
+                "Explainable · Reproducible · Evidence-Based · Zaati Maloomat Mehfooz",
             )
-            st.markdown(
-                "**Author:** [Arsh Nisar](https://www.linkedin.com/in/arshi-n)  \n"
-                "**GitHub Repository:** [github.com/arshi246/Sahulat_Data_Pack](https://github.com/arshi246/Sahulat_Data_Pack)"
-            )
-            st.caption(
-                _lbl(
-                    bilingual,
-                    "Explainable · Reproducible · Evidence-Based · Zero Raw PII Exposed",
-                    "Explainable · Reproducible · Evidence-Based · Zaati Maloomat Mehfooz",
-                )
-            )
-        
+        )
+
+
 def streamlit_app() -> None:
     """Render the Pure Streamlit Sahulat Analytics & Data Quality Dashboard."""
     import streamlit as st
@@ -1010,7 +1009,7 @@ def streamlit_app() -> None:
             "issues": issues_df,
         }
 
-    VIEW_KEYS = ["all", "overview", "bookings", "customers", "payments", "ai"]
+    VIEW_KEYS = ["all", "overview", "bookings", "customers", "payments", "recommendations", "ai"]
     if "nav_view" not in st.session_state:
         st.session_state["nav_view"] = "all"
     st.session_state.setdefault("top_nav", st.session_state["nav_view"])
@@ -1029,6 +1028,7 @@ def streamlit_app() -> None:
             "bookings": _lbl(bi, "Bookings", "Bookings"),
             "customers": _lbl(bi, "Customers", "Gahak"),
             "payments": _lbl(bi, "Payments & Fraud", "Adaigi & Fraud"),
+            "recommendations": _lbl(bi, "Recommendations", "Tajaveez"),
             "ai": _lbl(bi, "AI Assistant", "AI Assistant"),
         }
         return mapping[key]
@@ -1172,10 +1172,10 @@ def streamlit_app() -> None:
         prof = clean_and_profile_generic_csv(raw_custom)
         cleaned_custom = prof["cleaned_df"]
         k1, k2, k3, k4 = st.columns(4)
-        _render_kpi(k1, "Rows Before", f"{prof['rows_before']:,}", "Uploaded raw file", delta_color="blue", delta_arrow="off", icon=":material/upload_file:", supports_modern_metric=_MODERN_METRIC)
-        _render_kpi(k2, "Rows After", f"{prof['rows_after']:,}", f"{prof['duplicates_removed']:,} duplicates removed", delta_color="green", delta_arrow="up", icon=":material/check_circle:", supports_modern_metric=_MODERN_METRIC)
-        _render_kpi(k3, "Numeric Columns", f"{len(prof['numeric_cols'])}", f"{len(prof['categorical_cols'])} category/text cols", delta_color="violet", delta_arrow="off", icon=":material/pin:", supports_modern_metric=_MODERN_METRIC)
-        _render_kpi(k4, "Total Columns", f"{len(cleaned_custom.columns)}", "Whitespace & dupes cleaned", delta_color="orange", delta_arrow="off", icon=":material/table_chart:", supports_modern_metric=_MODERN_METRIC)
+        _render_kpi(k1, "Rows Before", f"{prof['rows_before']:,}", "Raw CSV rows", delta_color="blue", delta_arrow="off", icon=":material/upload_file:", supports_modern_metric=_MODERN_METRIC)
+        _render_kpi(k2, "Rows After", f"{prof['rows_after']:,}", f"{prof['duplicates_removed']:,} dupes cut", delta_color="green", delta_arrow="up", icon=":material/check_circle:", supports_modern_metric=_MODERN_METRIC)
+        _render_kpi(k3, "Number Cols", f"{len(prof['numeric_cols'])}", f"{len(prof['categorical_cols'])} text cols", delta_color="violet", delta_arrow="off", icon=":material/pin:", supports_modern_metric=_MODERN_METRIC)
+        _render_kpi(k4, "Total Cols", f"{len(cleaned_custom.columns)}", "Cleaned text", delta_color="orange", delta_arrow="off", icon=":material/table_chart:", supports_modern_metric=_MODERN_METRIC)
 
         st.header("Column Schema & Descriptive Statistics", divider="blue")
         c_left, c_right = st.columns(2)
@@ -1328,66 +1328,66 @@ def streamlit_app() -> None:
             + ("  :orange-badge[:material/upload_file: CUSTOM PACK ACTIVE]" if active_mode == "Uploaded Custom Pack" else "")
         )
         st.title(
-            _lbl(
-                bilingual,
-                ":blue[Sahulat] Operations, :violet[Risk] & :orange[Fraud] Intelligence",
-                ":blue[Sahulat] Operations, :violet[Risk] aur :orange[Fraud] Intelligence",
-            )
+            ":blue[Sahulat] Operations, :violet[Risk] & :orange[Fraud] Intelligence"
         )
         st.info(
             _lbl(
                 bilingual,
-                f"End-to-end automated data engineering, statistical profiling, attrition modeling, and payment fraud intelligence across **{rows_after_total:,} verified records**—quantifying **{_format_pkr(overall_risk_pkr)} cancellation exposure** and **{_format_pkr(fraud_pkr_all)} overcharge fraud**.",
-                f"**{rows_after_total:,} verified records** par automated data safai, statistical tajziya, cancellation risk (**{_format_pkr(overall_risk_pkr)}**) aur payment fraud (**{_format_pkr(fraud_pkr_all)}**) ki mukammal intelligence.",
+                f"Simple, automated data cleaning, risk checks, and fraud detection across **{rows_after_total:,} verified records**—highlighting **{_format_pkr(overall_risk_pkr)} lost from cancellations** and **{_format_pkr(fraud_pkr_all)} overcharge fraud**.",
+                f"**{rows_after_total:,} saaf records** par automated safai, cancellation nuksan (**{_format_pkr(overall_risk_pkr)}**) aur payment fraud (**{_format_pkr(fraud_pkr_all)}**) ki asaan report.",
             ),
             icon=":material/insights:",
         )
         st.markdown(
             f":blue-badge[:material/cleaning_services: {dupes_removed:,} Duplicates Removed]  "
-            f":green-badge[:material/event_available: 0 Date Inversions]  "
+            f":green-badge[:material/event_available: 0 Date Errors]  "
             f":orange-badge[:material/map: 12 Karachi Areas]  "
-            f":red-badge[:material/shield: {fraud_lift_all:.1f}x Fraud Outlier Lift]"
+            f":red-badge[:material/shield: {fraud_lift_all:.1f}x High-Pay Fraud Risk]"
         )
 
     hk1, hk2, hk3, hk4 = st.columns(4)
     _render_kpi(
         hk1,
-        _lbl(bilingual, "Verified Records", "Saaf Records"),
+        "Clean · Saaf" if bilingual else "Clean Records",
         f"{rows_after_total:,}",
-        "3 relational tables",
+        "3 clean tables",
         delta_color="blue",
         delta_arrow="off",
         icon=":material/verified:",
+        help_text="Total verified rows across Bookings, Customers, and Payments after removing duplicates.",
         supports_modern_metric=_MODERN_METRIC,
     )
     _render_kpi(
         hk2,
-        _lbl(bilingual, "Settled Volume", "Kul Adaigi"),
+        "Paid · Adaigi" if bilingual else "Total Payments",
         _format_pkr(overall_pay_vol),
         f"{len(p_enr):,} payments",
         delta_color="green",
         delta_arrow="up",
         icon=":material/payments:",
+        help_text="Total money collected across all payment methods.",
         supports_modern_metric=_MODERN_METRIC,
     )
     _render_kpi(
         hk3,
-        _lbl(bilingual, "Attrition Exposure", "Nuksan Exposure"),
+        "Lost · Nuksan" if bilingual else "Lost Bookings",
         _format_pkr(overall_risk_pkr),
-        f"{overall_attr_pct:.1f}% cancel / no-show",
+        f"{overall_attr_pct:.1f}% cancel rate",
         delta_color="orange",
         delta_arrow="up",
         icon=":material/warning:",
+        help_text="Revenue lost from Cancelled and No-Show bookings.",
         supports_modern_metric=_MODERN_METRIC,
     )
     _render_kpi(
         hk4,
-        _lbl(bilingual, "Fraud Exposure", "Fraud Maliyat"),
+        "Fraud · Dhoka" if bilingual else "Fraud Loss",
         _format_pkr(fraud_pkr_all),
         f"{fraud_cnt_all} cases ({fraud_pct_all:.2f}%)",
         delta_color="red",
         delta_arrow="up",
         icon=":material/gpp_maybe:",
+        help_text="Total money involved in flagged fraud transactions.",
         supports_modern_metric=_MODERN_METRIC,
     )
     st.write("")
@@ -1430,54 +1430,54 @@ def streamlit_app() -> None:
         k1, k2, k3, k4 = st.columns(4)
         _render_kpi(
             k1,
-            _lbl(bilingual, "Raw Input Records", "Pehle Kul Records"),
+            "Raw · Kul Rows" if bilingual else "Raw Input Rows",
             f"{rows_before_total:,}",
-            f"{rows_after_total:,} kept ({rows_after_total / rows_before_total * 100:.1f}%)" if rows_before_total else "0",
+            f"{rows_after_total / rows_before_total * 100:.1f}% kept clean" if rows_before_total else "0%",
             delta_color="blue",
             delta_arrow="off",
             chart_data=monthly_b_spark,
             chart_type="area",
             icon=":material/database:",
-            help_text="Combined input rows ingested before deduplication across all 3 CSV files.",
+            help_text=f"Total rows loaded before cleaning ({rows_after_total:,} kept after removing duplicates).",
             supports_modern_metric=_MODERN_METRIC,
         )
         _render_kpi(
             k2,
-            _lbl(bilingual, "Duplicates Purged", "Duplicates Khatam"),
+            "Dupes · Hataye" if bilingual else "Dupes Removed",
             f"{dupes_removed:,}",
-            "Exact + ID C00221",
+            "Exact + C00221",
             delta_color="green",
             delta_arrow="down",
             chart_data=monthly_attr_spark,
             chart_type="line",
             icon=":material/cleaning_services:",
-            help_text="Duplicate bookings and customer profiles removed cleanly after normalization.",
+            help_text="Repeated bookings and duplicate customer rows (like C00221) cleaned safely.",
             supports_modern_metric=_MODERN_METRIC,
         )
         _render_kpi(
             k3,
-            _lbl(bilingual, "Flagged Anomalies", "Flagged Anomalies"),
+            "Flags · Maslay" if bilingual else "Flagged Issues",
             f"{sentinel_cnt_all + orphans:,}",
-            f"{sentinel_cnt_all} sentinels · {orphans} orphans",
+            f"{sentinel_cnt_all} prices · {orphans} IDs",
             delta_color="orange",
             delta_arrow="off",
             chart_data=monthly_p_spark,
             chart_type="bar",
             icon=":material/flag:",
-            help_text="9,999,999 PKR placeholder prices and C99999 orphan customer IDs safely isolated.",
+            help_text="10 fake 9,999,999 PKR prices and 25 missing C99999 customer IDs marked safely without deleting rows.",
             supports_modern_metric=_MODERN_METRIC,
         )
         _render_kpi(
             k4,
-            _lbl(bilingual, "Quality Gate Suite", "Quality Gates"),
+            "Checks · Tests" if bilingual else "Quality Checks",
             f"{passed_tests}/{total_tests} PASS",
-            "0 date inversions",
+            "0 date errors",
             delta_color="green",
             delta_arrow="up",
             chart_data=monthly_fraud_spark,
             chart_type="bar",
             icon=":material/task_alt:",
-            help_text="Automated T01–T03 integrity checks covering dates, duplicates, and error handling.",
+            help_text="Automated T01–T03 tests verifying dates, duplicates, and error safety.",
             supports_modern_metric=_MODERN_METRIC,
         )
 
@@ -1696,52 +1696,54 @@ def streamlit_app() -> None:
                 k1, k2, k3, k4 = st.columns(4)
                 _render_kpi(
                     k1,
-                    _lbl(bilingual, "Filtered Bookings", "Kul Bookings"),
+                    "Bookings · Kul" if bilingual else "Total Bookings",
                     f"{len(b_flt):,}",
-                    f"{int(b_flt['is_price_sentinel_outlier'].sum())} sentinels isolated",
+                    f"{int(b_flt['is_price_sentinel_outlier'].sum())} fake prices",
                     delta_color="blue",
                     delta_arrow="off",
                     chart_data=b_flt_spark,
                     chart_type="area",
                     icon=":material/calendar_month:",
+                    help_text="Filtered bookings count and isolated 9,999,999 PKR placeholder prices.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     k2,
-                    _lbl(bilingual, "Completion Rate", "Mukammal Shara"),
+                    "Done · Mukammal" if bilingual else "Completed Jobs",
                     f"{comp_rate:.1f}%",
-                    f"Realized: {_format_pkr(rev_completed)}",
+                    f"{_format_pkr(rev_completed)} earned",
                     delta_color="green",
                     delta_arrow="up",
                     chart_data=b_comp_spark,
                     chart_type="line",
                     icon=":material/check_circle:",
+                    help_text="Percentage of jobs finished and total money earned.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     k3,
-                    _lbl(bilingual, "Attrition Risk", "Nuksan Risk %"),
+                    "Cancel · Nuksan" if bilingual else "Cancel & No-Show",
                     f"{attr_rate:.1f}%",
-                    f"At Risk: {_format_pkr(rev_at_risk)}",
+                    f"{_format_pkr(rev_at_risk)} lost",
                     delta_color="red",
                     delta_arrow="up",
                     chart_data=b_attr_spark,
                     chart_type="line",
                     icon=":material/cancel:",
-                    help_text="Combined Cancelled + No-Show booking rate and quoted value at risk.",
+                    help_text="Combined Cancelled + No-Show booking rate and money lost.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     k4,
-                    _lbl(bilingual, "Median / Mean Quote", "Darmiyani / Ausat Qeemat"),
+                    "Price · Qeemat" if bilingual else "Typical Price",
                     f"PKR {stats_clean['median']:,.0f}",
-                    f"Mean: PKR {stats_clean['mean']:,.0f} · IQR: {stats_clean['iqr']:,.0f}",
+                    f"Avg: PKR {stats_clean['mean']:,.0f}",
                     delta_color="violet",
                     delta_arrow="off",
                     chart_data=b_med_spark,
                     chart_type="bar",
                     icon=":material/sell:",
-                    help_text=f"Excludes {int(b_flt['is_price_sentinel_outlier'].sum())} corrupted 9,999,999 PKR entries (which would inflate mean to PKR {stats_raw['mean']:,.0f}).",
+                    help_text=f"Middle price (Median) = PKR {stats_clean['median']:,.0f}, Average = PKR {stats_clean['mean']:,.0f}, Spread (IQR) = PKR {stats_clean['iqr']:,.0f}. Excludes {int(b_flt['is_price_sentinel_outlier'].sum())} fake 9,999,999 PKR entries (which would skew average to PKR {stats_raw['mean']:,.0f}).",
                     supports_modern_metric=_MODERN_METRIC,
                 )
 
@@ -1941,50 +1943,54 @@ def streamlit_app() -> None:
                 ck1, ck2, ck3, ck4 = st.columns(4)
                 _render_kpi(
                     ck1,
-                    _lbl(bilingual, "Unique Customers", "Kul Gahak"),
+                    "Users · Gahak" if bilingual else "Total Customers",
                     f"{len(c_flt):,}",
-                    "100% Karachi unified",
+                    "100% Karachi",
                     delta_color="blue",
                     delta_arrow="off",
                     chart_data=c_flt_spark,
                     chart_type="area",
                     icon=":material/groups:",
+                    help_text="Unique Karachi customers after removing duplicates and merging 'Khi' aliases.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     ck2,
-                    _lbl(bilingual, "Repeat Booking Rate", "Dobara Booking %"),
+                    "Repeat · Wapas" if bilingual else "Repeat Users",
                     f"{repeat_pct:.1f}%",
-                    "Customers with >= 2 bookings",
+                    "2+ bookings each",
                     delta_color="green",
                     delta_arrow="up",
                     chart_data=c_rep_spark,
                     chart_type="line",
                     icon=":material/repeat:",
+                    help_text="Share of customers who booked Sahulat 2 or more times.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     ck3,
-                    _lbl(bilingual, "Avg Bookings per Customer", "Ausat Bookings"),
+                    "Jobs / Gahak" if bilingual else "Jobs per User",
                     f"{bpc_stats['mean']:.2f}",
-                    f"Median: {bpc_stats['median']:.0f} · IQR: {bpc_stats['iqr']:.1f}",
+                    f"Mid: {bpc_stats['median']:.0f} · IQR: {bpc_stats['iqr']:.0f}",
                     delta_color="violet",
                     delta_arrow="off",
                     chart_data=c_bk_spark,
                     chart_type="bar",
                     icon=":material/person_check:",
+                    help_text="Average and middle (median) bookings per customer.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     ck4,
-                    _lbl(bilingual, "Median Customer Spend", "Darmiyani Kharch"),
+                    "Spend · Kharch" if bilingual else "Typical Spend",
                     f"PKR {spend_stats['median']:,.0f}",
-                    f"{missing_em:,} missing emails flagged",
+                    f"{missing_em:,} no email",
                     delta_color="orange",
                     delta_arrow="off",
                     chart_data=c_sp_spark,
                     chart_type="line",
                     icon=":material/account_balance_wallet:",
+                    help_text=f"Median customer spend (Mean: PKR {spend_stats['mean']:,.0f}). {missing_em:,} accounts have missing emails.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
 
@@ -2188,50 +2194,54 @@ def streamlit_app() -> None:
                 pk1, pk2, pk3, pk4 = st.columns(4)
                 _render_kpi(
                     pk1,
-                    _lbl(bilingual, "Transactions & Volume", "Kul Adaigi"),
+                    "Payments · Kul" if bilingual else "Total Payments",
                     f"{len(p_flt):,}",
-                    f"Total: {_format_pkr(total_vol)}",
+                    f"{_format_pkr(total_vol)} total",
                     delta_color="blue",
                     delta_arrow="off",
                     chart_data=p_flt_spark,
                     chart_type="bar",
                     icon=":material/receipt_long:",
+                    help_text="Total payment records and settled rupee amount.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     pk2,
-                    _lbl(bilingual, "Fraud Rate & Count", "Fraud Shara"),
+                    "Fraud · Shara" if bilingual else "Fraud Rate",
                     f"{fraud_cnt / len(p_flt) * 100:.2f}%",
-                    f"{fraud_cnt:,} flagged cases",
+                    f"{fraud_cnt:,} fraud cases",
                     delta_color="red",
                     delta_arrow="up",
                     chart_data=p_frate_spark,
                     chart_type="line",
                     icon=":material/report:",
+                    help_text="Percentage and total count of transactions flagged as fraud.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     pk3,
-                    _lbl(bilingual, "Fraud Financial Exposure", "Fraud Maliyat"),
+                    "Fraud · Raqam" if bilingual else "Fraud Amount",
                     _format_pkr(fraud_vol),
-                    f"Overcharge: {_format_pkr(excess_fraud)}",
+                    f"Extra: {_format_pkr(excess_fraud)}",
                     delta_color="orange",
                     delta_arrow="up",
                     chart_data=p_fvol_spark,
                     chart_type="bar",
                     icon=":material/gpp_maybe:",
+                    help_text="Total billed amount on fraud cases, and the extra amount overcharged above quoted job prices.",
                     supports_modern_metric=_MODERN_METRIC,
                 )
                 _render_kpi(
                     pk4,
-                    _lbl(bilingual, "IQR Outlier Fraud Lift", "Outlier Fraud Risk"),
+                    "High-Pay · Risk" if bilingual else "High-Pay Risk",
                     f"{p_f_iqr * 100:.1f}%",
-                    f"{iqr_lift:.1f}x vs normal ({p_f_norm * 100:.2f}%)" if iqr_lift > 0 else f"Median: PKR {p_all_stats['median']:,.0f}",
+                    f"{iqr_lift:.1f}x vs normal" if iqr_lift > 0 else f"Mid: PKR {p_all_stats['median']:,.0f}",
                     delta_color="violet",
                     delta_arrow="up",
                     chart_data=p_iqr_spark,
                     chart_type="area",
                     icon=":material/query_stats:",
+                    help_text=f"Fraud rate among unusually high payments (> IQR fence) vs normal payments ({p_f_norm * 100:.2f}%).",
                     supports_modern_metric=_MODERN_METRIC,
                 )
 
@@ -2354,10 +2364,225 @@ def streamlit_app() -> None:
             st.divider()
 
     # =========================================================================
-    # SECTION 5: SAHULAT AI ASSISTANT
+    # SECTION 5: SENIOR DATA SCIENTIST RECOMMENDATIONS & ACTION PLAN
+    # =========================================================================
+    if show_all or active_view == "recommendations":
+        st.header(
+            _lbl(bilingual, "5. Recommendations & Action Plan", "5. Ahem Tajaveez aur Action Plan"),
+            anchor="recommendations",
+            divider="orange",
+        )
+        st.markdown(
+            _lbl(
+                bilingual,
+                "Clear, practical steps based on the cleaned data to reduce cancellations, stop payment fraud, handle summer demand, and fix app data bugs.",
+                "Saaf data ki roshni mein asaan aur amli qadam—taake cancellations kam hon, payment fraud ruke, garmi ke rush ki tayyari ho aur app ki ghaltiyan theek hon.",
+            )
+        )
+
+        # Compute live recommendation numbers safely from active datasets
+        area_rec = _safe_attrition_table(b_enr, "area") if not b_enr.empty else pd.DataFrame()
+        chan_rec = _safe_attrition_table(b_enr, "channel") if not b_enr.empty else pd.DataFrame()
+        fraud_rec = compute_fraud_probability_table(p_enr) if not p_enr.empty else pd.DataFrame()
+
+        top_area_name = str(area_rec.iloc[0]["Area"]) if not area_rec.empty and "Area" in area_rec.columns else "Top Area"
+        top_area_risk = float(area_rec.iloc[0]["Risk %"]) if not area_rec.empty and "Risk %" in area_rec.columns else 0.0
+        second_area = str(area_rec.iloc[1]["Area"]) if len(area_rec) > 1 and "Area" in area_rec.columns else "Lyari"
+        second_risk = float(area_rec.iloc[1]["Risk %"]) if len(area_rec) > 1 and "Risk %" in area_rec.columns else 0.0
+        low_area = str(area_rec.iloc[-1]["Area"]) if not area_rec.empty and "Area" in area_rec.columns else "PECHS"
+        low_risk = float(area_rec.iloc[-1]["Risk %"]) if not area_rec.empty and "Risk %" in area_rec.columns else 0.0
+        top_cash_area = (
+            str(area_rec.sort_values("At Risk PKR", ascending=False).iloc[0]["Area"])
+            if not area_rec.empty and "At Risk PKR" in area_rec.columns else "Korangi"
+        )
+        top_cash_val = (
+            float(area_rec.sort_values("At Risk PKR", ascending=False).iloc[0]["At Risk PKR"])
+            if not area_rec.empty and "At Risk PKR" in area_rec.columns else 0.0
+        )
+
+        top_chan_name = str(chan_rec.iloc[0]["Channel"]) if not chan_rec.empty and "Channel" in chan_rec.columns else "App"
+        top_chan_risk = float(chan_rec.iloc[0]["Risk %"]) if not chan_rec.empty and "Risk %" in chan_rec.columns else 0.0
+        best_chan_name = str(chan_rec.iloc[-1]["Channel"]) if not chan_rec.empty and "Channel" in chan_rec.columns else "Web"
+        best_chan_risk = float(chan_rec.iloc[-1]["Risk %"]) if not chan_rec.empty and "Risk %" in chan_rec.columns else 0.0
+
+        excess_fraud_all = float(p_enr.loc[p_enr["fraud_bool"], "excess_overcharge_pkr"].sum()) if not p_enr.empty else 0.0
+        method_rec = fraud_rec[fraud_rec["Segment"] == "Payment Method"].sort_values("P(Fraud) %", ascending=False) if not fraud_rec.empty else pd.DataFrame()
+        top_fraud_method = str(method_rec.iloc[0]["Category"]) if not method_rec.empty else "Raast"
+        top_fraud_m_pct = float(method_rec.iloc[0]["P(Fraud) %"]) if not method_rec.empty else 0.0
+        safe_fraud_method = str(method_rec.iloc[-1]["Category"]) if not method_rec.empty else "Sahulat Wallet"
+        safe_fraud_m_pct = float(method_rec.iloc[-1]["P(Fraud) %"]) if not method_rec.empty else 0.0
+
+        repeat_rate_all = float(c_enr["is_repeat_customer"].mean() * 100.0) if not c_enr.empty else 0.0
+        missing_email_all = int((~c_enr["email_valid_flag"]).sum()) if not c_enr.empty else 0
+
+        rk1, rk2, rk3, rk4 = st.columns(4)
+        _render_kpi(
+            rk1,
+            "Save · Bachat" if bilingual else "Money to Save",
+            _format_pkr(overall_risk_pkr),
+            "Cancel & no-show",
+            delta_color="orange",
+            delta_arrow="up",
+            icon=":material/savings:",
+            help_text="Total booking value currently lost due to cancellations and no-shows.",
+            supports_modern_metric=_MODERN_METRIC,
+        )
+        _render_kpi(
+            rk2,
+            "Block · Fraud" if bilingual else "Fraud to Block",
+            _format_pkr(excess_fraud_all),
+            "Extra 3x–8x fee",
+            delta_color="red",
+            delta_arrow="up",
+            icon=":material/gpp_good:",
+            help_text="Pure extra money overcharged above quoted job prices across all 59 fraud transactions.",
+            supports_modern_metric=_MODERN_METRIC,
+        )
+        _render_kpi(
+            rk3,
+            "Risk · Ilaqa" if bilingual else "Top Risk Area",
+            f"{top_area_risk:.1f}%",
+            top_area_name,
+            delta_color="violet",
+            delta_arrow="up",
+            icon=":material/location_on:",
+            help_text=f"{top_area_name} has the highest cancel/no-show rate ({top_area_risk:.1f}%), while {top_cash_area} has the largest rupee loss ({_format_pkr(top_cash_val)}).",
+            supports_modern_metric=_MODERN_METRIC,
+        )
+        _render_kpi(
+            rk4,
+            "Peak · Mausam" if bilingual else "Peak Rush Months",
+            "May – Aug",
+            "+55% summer jobs",
+            delta_color="blue",
+            delta_arrow="up",
+            icon=":material/wb_sunny:",
+            help_text="Bookings jump from ~280–318/month to ~440–505/month every May through August.",
+            supports_modern_metric=_MODERN_METRIC,
+        )
+
+        st.write("")
+        rec_c1, rec_c2 = st.columns(2)
+        with rec_c1:
+            with st.container(border=True):
+                st.subheader(_lbl(bilingual, "1. Cut Cancellations & No-Shows", "1. Cancellations aur No-Show Kam Karein"))
+                st.markdown(
+                    _lbl(
+                        bilingual,
+                        f"**What the data shows:** **{overall_attr_pct:.1f}%** of bookings end in Cancel or No-Show (**{_format_pkr(overall_risk_pkr)}** lost). Risk is highest in **{top_area_name} ({top_area_risk:.1f}%)** and **{second_area} ({second_risk:.1f}%)**, and **{top_chan_name}** bookings fail more often (**{top_chan_risk:.1f}%**) than **{best_chan_name} ({best_chan_risk:.1f}%)**.\n\n"
+                        f"**Simple actions to take:**\n"
+                        f"- Send a **WhatsApp/SMS reminder 2 hours before** the job with a 1-tap *Confirm / Reschedule* button.\n"
+                        f"- Add a **small refundable booking confirmation** on {top_chan_name} orders in high-risk areas ({top_area_name}, {second_area}, {top_cash_area}).\n"
+                        f"- Copy the provider dispatch checklist from **{low_area} ({low_risk:.1f}% lowest risk)** across other Karachi zones.",
+                        f"**Data kya dikhata hai:** **{overall_attr_pct:.1f}%** bookings cancel ya no-show hoti hain (**{_format_pkr(overall_risk_pkr)}** nuksan). Sab se zyada risk **{top_area_name} ({top_area_risk:.1f}%)** aur **{second_area} ({second_risk:.1f}%)** mein hai, aur **{top_chan_name} ({top_chan_risk:.1f}%)** par {best_chan_name} ({best_chan_risk:.1f}%) se zyada cancels hain.\n\n"
+                        f"**Asaan hal:**\n"
+                        f"- Kaam se **2 ghante pehle WhatsApp/SMS confirmation** bhejein.\n"
+                        f"- Zyada risk wale ilaqon ({top_area_name}, {second_area}, {top_cash_area}) mein {top_chan_name} par chhota confirm step lagayein.\n"
+                        f"- **{low_area} ({low_risk:.1f}% sab se kam risk)** ka service standard baqi ilaqon mein lagoo karein.",
+                    )
+                )
+
+            with st.container(border=True):
+                st.subheader(_lbl(bilingual, "3. Prepare Staff for May–August Rush", "3. May–August Garmi ke Rush ki Tayyari"))
+                st.markdown(
+                    _lbl(
+                        bilingual,
+                        f"**What the data shows:** Once corrupted dates were fixed (**0 date errors**), a clear **+55% seasonal jump** appeared every **May to August** (~440–505 bookings/month vs ~280–318 in cooler months).\n\n"
+                        f"**Simple actions to take:**\n"
+                        f"- Recruit and train **25–30% extra standby technicians** by **April** for AC, electrical, and home cooling jobs.\n"
+                        f"- Place extra mobile teams near high-volume areas like **{top_cash_area}** ({_format_pkr(top_cash_val)} at risk) so wait times stay low during summer peaks.",
+                        f"**Data kya dikhata hai:** Jab dates theek huin (**0 errors**), toh saaf nazar aaya ke **May se August** har saal bookings **+55% barh** jati hain.\n\n"
+                        f"**Asaan hal:**\n"
+                        f"- **April** tak **25–30% izafi technicians** (khaas kar AC aur electrical) tayyar rakhein.\n"
+                        f"- **{top_cash_area}** jaise busy ilaqon mein standby teams rakhein taake delay se bookings cancel na hon.",
+                    )
+                )
+
+        with rec_c2:
+            with st.container(border=True):
+                st.subheader(_lbl(bilingual, "2. Auto-Block Fake 3x–8x Payment Overcharges", "2. 3x–8x Payment Fraud Foran Rokein"))
+                st.markdown(
+                    _lbl(
+                        bilingual,
+                        f"**What the data shows:** **100% of fraud cases ({fraud_cnt_all}/{fraud_cnt_all})** charged **3x, 5x, or 8x more** than the quoted booking price (**{_format_pkr(excess_fraud_all)}** extra loss). Unusually high payments (> PKR 11,279) are **{fraud_lift_all:.1f}x more likely** to be fraud. **{top_fraud_method}** has the highest fraud rate (**{top_fraud_m_pct:.2f}%**) vs **{safe_fraud_method} ({safe_fraud_m_pct:.2f}%)**.\n\n"
+                        f"**Simple actions to take:**\n"
+                        f"- Add an **automatic payment rule** in checkout: hold any payment where **Paid > 1.5x Quoted Price** for quick team verification.\n"
+                        f"- Trigger an extra OTP / alert on **{top_fraud_method}** and large payments above **PKR 11,279**.\n"
+                        f"- Offer small cashback to push users toward safer **{safe_fraud_method}**.",
+                        f"**Data kya dikhata hai:** **100% fraud ({fraud_cnt_all}/{fraud_cnt_all})** tab hua jab customer se asal rate se **3x, 5x ya 8x zyada** paise liye gaye (**{_format_pkr(excess_fraud_all)}** izafi nuksan). Bari payments (> PKR 11,279) mein fraud ka chance **{fraud_lift_all:.1f}x zyada** hai.\n\n"
+                        f"**Asaan hal:**\n"
+                        f"- Checkout mein **auto-lock** lagayein: agar **Adaigi > 1.5x Asal Qeemat** ho toh payment foran hold ho.\n"
+                        f"- **{top_fraud_method} ({top_fraud_m_pct:.2f}%)** aur **PKR 11,279** se bari payments par extra OTP check lagayein.\n"
+                        f"- Safe **{safe_fraud_method} ({safe_fraud_m_pct:.2f}%)** par chhota discount de kar users ko shift karein.",
+                    )
+                )
+
+            with st.container(border=True):
+                st.subheader(_lbl(bilingual, "4. Fix App Input Bugs & Reward Loyal Users", "4. App Form Bugs Theek Karein & Loyalty Chalayein"))
+                st.markdown(
+                    _lbl(
+                        bilingual,
+                        f"**What the data shows:** **{sentinel_cnt_all}** bookings had fake `9,999,999 PKR` prices, **{orphans}** bookings used a missing `C99999` customer ID, and **{missing_email_all}** users had blank emails—yet **{repeat_rate_all:.1f}%** of customers come back repeatedly!\n\n"
+                        f"**Simple actions to take:**\n"
+                        f"- Add app validation rules: **reject prices <= 0 or >= 500,000 PKR**, block placeholder `C99999` IDs, and enforce `YYYY-MM-DD` date pickers.\n"
+                        f"- Launch a **5th-Booking Loyalty Discount** sent in the user's preferred language (**Urdu, English, or Roman Urdu**) to retain loyal users.",
+                        f"**Data kya dikhata hai:** **{sentinel_cnt_all}** nakli `9,999,999` prices, **{orphans}** missing `C99999` IDs aur **{missing_email_all}** khali emails mile—jabke **{repeat_rate_all:.1f}%** gahak baar baar Sahulat use karte hain!\n\n"
+                        f"**Asaan hal:**\n"
+                        f"- App forms mein rule lagayein ke **0 se kam ya 500,000+ price** aur `C99999` save hi na ho sake.\n"
+                        f"- Loyal gahakon ko unki apni zaban (**Urdu, English, Roman Urdu**) mein har 5th booking par discount dein.",
+                    )
+                )
+
+        st.write("")
+        roadmap_df = pd.DataFrame([
+            {
+                "Priority": "P1 · Immediate",
+                "Focus Area": "Payment Fraud Lock",
+                "Simple Action": "Auto-hold payments when Paid > 1.5x Quoted Price or > PKR 11,279",
+                "Data Proof": f"59/59 fraud cases are 3x–8x overcharges ({fraud_lift_all:.1f}x outlier risk)",
+                "Expected Impact": f"Blocks up to {_format_pkr(excess_fraud_all)} extra loss",
+            },
+            {
+                "Priority": "P1 · Immediate",
+                "Focus Area": "Cancel & No-Show Alerts",
+                "Simple Action": f"2-hr WhatsApp confirmation & small hold on {top_chan_name} in {top_area_name}/{second_area}",
+                "Data Proof": f"{overall_attr_pct:.1f}% cancel+no-show; {top_area_name} leads at {top_area_risk:.1f}%",
+                "Expected Impact": f"Protects {_format_pkr(overall_risk_pkr)} revenue pool",
+            },
+            {
+                "Priority": "P2 · Before April",
+                "Focus Area": "Summer Technician Surge",
+                "Simple Action": f"Schedule +25–30% extra AC/repair staff before May–Aug peak ({top_cash_area})",
+                "Data Proof": "Bookings jump +55% every May–August after date repair",
+                "Expected Impact": "Cuts peak-season wait times & cancels",
+            },
+            {
+                "Priority": "P2 · Engineering",
+                "Focus Area": "App Form Validation",
+                "Simple Action": "Block 9,999,999 prices, C99999 IDs, 'Khi' variants & enforce ISO dates",
+                "Data Proof": f"{sentinel_cnt_all} sentinels, {orphans} orphans, 85 dupes, 7,918 date flips",
+                "Expected Impact": "100% clean data from day one",
+            },
+            {
+                "Priority": "P3 · Growth",
+                "Focus Area": "Multilingual Loyalty Club",
+                "Simple Action": "Reward repeat users on 5th booking in Urdu / English / Roman Urdu",
+                "Data Proof": f"{repeat_rate_all:.1f}% repeat customer rate across 1,200 users",
+                "Expected Impact": "Boosts retention & Sahulat Wallet share",
+            },
+        ])
+        with st.container(border=True):
+            st.subheader(_lbl(bilingual, "Prioritized Action Roadmap", "Tarjeehi Action Plan Table"))
+            st.dataframe(roadmap_df, **_FULL_W, hide_index=True)
+
+        if show_all:
+            st.divider()
+
+    # =========================================================================
+    # SECTION 6: SAHULAT AI ASSISTANT
     # =========================================================================
     if show_all or active_view == "ai":
-        st.header(_lbl(bilingual, "5. Sahulat AI Assistant", "5. Sahulat AI Assistant"), anchor="ai-assistant", divider="rainbow")
+        st.header(_lbl(bilingual, "6. Sahulat AI Assistant", "6. Sahulat AI Assistant"), anchor="ai-assistant", divider="rainbow")
         st.markdown(
             _lbl(
                 bilingual,
