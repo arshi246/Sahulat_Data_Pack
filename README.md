@@ -2,12 +2,6 @@
 
 An explainable data cleaning, statistical profiling, and fraud/attrition risk dashboard built for three synthetic Sahulat Karachi service datasets (**Bookings**, **Customers**, **Payments**) under the **Saylani IT FemHack 2026 — AI&DS Basic Track (Individual)**.
 
-- **Live Dashboard:** [https://sahulatdatapack.streamlit.app/](https://sahulatdatapack.streamlit.app/)
-- **Author:** [Arsh Nisar](https://www.linkedin.com/in/arshi-n) *(LinkedIn)*
-- **GitHub Repository:** [https://github.com/arshi246/Sahulat_Data_Pack](https://github.com/arshi246/Sahulat_Data_Pack)
-
----
-
 ## Key Upgrades & Forensic Data Quality Discoveries
 
 1. **Date Format Forensic Fix (`MM/DD/YYYY` + ISO vs `dayfirst=True`):**
